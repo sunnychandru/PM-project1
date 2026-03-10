@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Communication Skills Tracker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f4f8; color: #1e293b; min-height: 100vh; }
+    header { background: linear-gradient(135deg, #1e40af, #3b82f6); color: white; padding: 24px 32px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    header h1 { font-size: 1.8rem; font-weight: 700; }
+    header p  { opacity: 0.85; margin-top: 4px; font-size: 0.95rem; }
+    .container { max-width: 1100px; margin: 32px auto; padding: 0 20px; }
+    .card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+    .card h2 { font-size: 1.1rem; font-weight: 700; color: #1e40af; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; }
+    .goals-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 16px; }
+    .goal-item label { display: block; font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 6px; }
+    .goal-item input { width: 100%; padding: 10px 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem; outline: none; transition: border-color 0.2s; }
+    .goal-item input:focus { border-color: #3b82f6; }
+    .progress-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+    .progress-card { background: #f8fafc; border-radius: 10px; padding: 18px; border: 1px solid #e2e8f0; }
+    .progress-card .skill-name { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+    .progress-card .skill-stats { font-size: 0.82rem; color: #64748b; margin-bottom: 10px; }
+    .progress-bar-wrap { background: #e2e8f0; border-radius: 99px; height: 12px; overflow: hidden; }
+    .progress-bar { height: 100%; border-radius: 99px; transition: width 0.5s ease; min-width: 4px; }
+    .progress-pct { font-size: 0.85rem; font-weight: 700; margin-top: 6px; text-align: right; }
+    .bar-red { background: #ef4444; } .bar-yellow { background: #f59e0b; } .bar-green { background: #22c55e; }
+    .text-red { color: #ef4444; } .text-yellow { color: #f59e0b; } .text-green { color: #22c55e; }
+    .log-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 2fr; gap: 14px; align-items: end; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 6px; }
+    .form-group select, .form-group input[type="date"], .form-group input[type="text"] { width: 100%; padding: 10px 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 0.95rem; outline: none; background: white; transition: border-color 0.2s; }
+    .form-group select:focus, .form-group input:focus { border-color: #3b82f6; }
+    .duration-row { display: flex; gap: 8px; align-items: center; }
+    .duration-row input { width: 60px; padding: 10px 8px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 0.95rem; outline: none; text-align: center; }
+    .duration-row input:focus { border-color: #3b82f6; }
+    .duration-row span { font-size: 0.8rem; color: #94a3b8; }
+    .btn { padding: 10px 22px; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .btn-primary { background: #1e40af; color: white; width: 100%; padding: 12px; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-save { background: #22c55e; color: white; padding: 10px 28px; }
+    .btn-save:hover { background: #16a34a; }
+    .btn-sm { background: #e2e8f0; color: #475569; font-size: 0.82rem; padding: 7px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .btn-sm:hover { background: #cbd5e1; }
+    .btn-reset { background: #fee2e2; color: #dc2626; border: none; padding: 9px 18px; border-radius: 8px; font-size: 0.88rem; cursor: pointer; font-weight: 600; transition: background 0.2s; }
+    .btn-reset:hover { background: #fecaca; }
+    .btn-del { background: #fee2e2; color: #dc2626; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; cursor: pointer; font-weight: 600; }
+    .btn-del:hover { background: #fecaca; }
+    .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .filter-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .filter-row select, .filter-row input[type="date"] { padding: 7px 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 0.85rem; outline: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    thead th { background: #1e40af; color: white; padding: 11px 14px; text-align: left; font-weight: 600; }
+    thead th:first-child { border-radius: 8px 0 0 0; } thead th:last-child { border-radius: 0 8px 0 0; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    tbody tr:hover { background: #eff6ff; }
+    tbody td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; }
+    .badge-reading  { background: #dbeafe; color: #1d4ed8; }
+    .badge-writing  { background: #dcfce7; color: #15803d; }
+    .badge-speaking { background: #fef3c7; color: #b45309; }
+    .empty-state { text-align: center; padding: 48px; color: #94a3b8; }
+    .empty-state .icon { font-size: 2.5rem; margin-bottom: 10px; }
+    .footer-row { display: flex; justify-content: flex-end; margin-top: 16px; }
+    .toast { position: fixed; bottom: 24px; right: 24px; background: #1e293b; color: white; padding: 12px 20px; border-radius: 10px; font-size: 0.9rem; font-weight: 500; opacity: 0; transform: translateY(10px); transition: all 0.3s; z-index: 999; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { border-left: 4px solid #22c55e; }
+    .toast.error   { border-left: 4px solid #ef4444; }
+    @media (max-width: 768px) {
+      .goals-grid, .progress-grid { grid-template-columns: 1fr; }
+      .log-grid { grid-template-columns: 1fr 1fr; }
+      .history-header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>&#128218; Communication Skills Tracker</h1>
+  <p>Set goals, log practice sessions, and track your progress in Reading, Writing &amp; Speaking</p>
+</header>
+
+<div class="container">
+
+  <!-- GOALS -->
+  <div class="card">
+    <h2>&#127919; Set Your Goals</h2>
+    <div class="goals-grid">
+      <div class="goal-item">
+        <label>&#128214; Reading Goal (hours)</label>
+        <input type="number" id="goal-reading" min="0" step="0.5" placeholder="e.g. 10" />
+      </div>
+      <div class="goal-item">
+        <label>&#9997;&#65039; Writing Goal (hours)</label>
+        <input type="number" id="goal-writing" min="0" step="0.5" placeholder="e.g. 5" />
+      </div>
+      <div class="goal-item">
+        <label>&#127908; Speaking Goal (hours)</label>
+        <input type="number" id="goal-speaking" min="0" step="0.5" placeholder="e.g. 5" />
+      </div>
+    </div>
+    <button class="btn btn-save" onclick="saveGoals()">Save Goals</button>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="card">
+    <h2>&#128202; Progress Dashboard</h2>
+    <div class="progress-grid">
+      <div class="progress-card">
+        <div class="skill-name">&#128214; Reading</div>
+        <div class="skill-stats" id="stats-reading">0 / 0 hrs</div>
+        <div class="progress-bar-wrap"><div class="progress-bar bar-red" id="bar-reading" style="width:0%"></div></div>
+        <div class="progress-pct text-red" id="pct-reading">0%</div>
+      </div>
+      <div class="progress-card">
+        <div class="skill-name">&#9997;&#65039; Writing</div>
+        <div class="skill-stats" id="stats-writing">0 / 0 hrs</div>
+        <div class="progress-bar-wrap"><div class="progress-bar bar-red" id="bar-writing" style="width:0%"></div></div>
+        <div class="progress-pct text-red" id="pct-writing">0%</div>
+      </div>
+      <div class="progress-card">
+        <div class="skill-name">&#127908; Speaking</div>
+        <div class="skill-stats" id="stats-speaking">0 / 0 hrs</div>
+        <div class="progress-bar-wrap"><div class="progress-bar bar-red" id="bar-speaking" style="width:0%"></div></div>
+        <div class="progress-pct text-red" id="pct-speaking">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG SESSION -->
+  <div class="card">
+    <h2>&#10133; Log a Practice Session</h2>
+    <div class="log-grid">
+      <div class="form-group">
+        <label>Skill</label>
+        <select id="log-skill">
+          <option value="">-- Select --</option>
+          <option value="Reading">Reading</option>
+          <option value="Writing">Writing</option>
+          <option value="Speaking">Speaking</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="log-date" />
+      </div>
+      <div class="form-group">
+        <label>Duration</label>
+        <div class="duration-row">
+          <input type="number" id="log-hrs"  min="0" max="24" placeholder="0" />
+          <span>hrs</span>
+          <input type="number" id="log-mins" min="0" max="59" placeholder="0" />
+          <span>mins</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notes (optional)</label>
+        <input type="text" id="log-notes" placeholder="e.g. Read 10 pages, practiced presentation..." />
+      </div>
+    </div>
+    <br/>
+    <button class="btn btn-primary" onclick="logSession()">Log Session</button>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="card">
+    <div class="history-header">
+      <h2 style="margin:0;border:none;padding:0">&#128203; Session History</h2>
+      <div class="filter-row">
+        <select id="filter-skill" onchange="renderHistory()">
+          <option value="">All Skills</option>
+          <option value="Reading">Reading</option>
+          <option value="Writing">Writing</option>
+          <option value="Speaking">Speaking</option>
+        </select>
+        <input type="date" id="filter-from" onchange="renderHistory()" title="From date" />
+        <input type="date" id="filter-to"   onchange="renderHistory()" title="To date" />
+        <button class="btn-sm" onclick="clearFilters()">Clear Filters</button>
+      </div>
+    </div>
+    <div id="history-container"></div>
+    <div class="footer-row">
+      <button class="btn-reset" onclick="resetAll()">&#9888;&#65039; Reset All Data</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  var goals    = JSON.parse(localStorage.getItem('cst-goals'))    || {Reading:0, Writing:0, Speaking:0};
+  var sessions = JSON.parse(localStorage.getItem('cst-sessions')) || [];
+
+  document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('log-date').value = todayStr();
+    loadGoalInputs();
+    updateDashboard();
+    renderHistory();
+  });
+
+  function todayStr() {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  function loadGoalInputs() {
+    document.getElementById('goal-reading').value  = goals.Reading  || '';
+    document.getElementById('goal-writing').value  = goals.Writing  || '';
+    document.getElementById('goal-speaking').value = goals.Speaking || '';
+  }
+
+  function saveGoals() {
+    var r = parseFloat(document.getElementById('goal-reading').value)  || 0;
+    var w = parseFloat(document.getElementById('goal-writing').value)  || 0;
+    var s = parseFloat(document.getElementById('goal-speaking').value) || 0;
+    if (!r && !w && !s) { showToast('Please enter at least one goal.', 'error'); return; }
+    goals = {Reading: r, Writing: w, Speaking: s};
+    localStorage.setItem('cst-goals', JSON.stringify(goals));
+    updateDashboard();
+    showToast('Goals saved!', 'success');
+  }
+
+  function colorKey(pct) {
+    if (pct >= 67) return 'green';
+    if (pct >= 34) return 'yellow';
+    return 'red';
+  }
+
+  function updateDashboard() {
+    var skills = ['Reading', 'Writing', 'Speaking'];
+    skills.forEach(function(skill) {
+      var logged = sessions
+        .filter(function(s) { return s.skill === skill; })
+        .reduce(function(sum, s) { return sum + s.hours; }, 0);
+      var goal = goals[skill] || 0;
+      var pct  = goal > 0 ? Math.min(Math.round((logged / goal) * 100), 100) : 0;
+      var key  = skill.toLowerCase();
+      var ck   = colorKey(pct);
+
+      var bar  = document.getElementById('bar-' + key);
+      bar.style.width = pct + '%';
+      bar.className   = 'progress-bar bar-' + ck;
+
+      document.getElementById('stats-' + key).textContent = logged.toFixed(1) + ' / ' + goal + ' hrs';
+
+      var pctEl = document.getElementById('pct-' + key);
+      pctEl.textContent = pct + '%';
+      pctEl.className   = 'progress-pct text-' + ck;
+    });
+  }
+
+  function logSession() {
+    var skill = document.getElementById('log-skill').value;
+    var date  = document.getElementById('log-date').value;
+    var hrs   = parseFloat(document.getElementById('log-hrs').value)  || 0;
+    var mins  = parseFloat(document.getElementById('log-mins').value) || 0;
+    var notes = document.getElementById('log-notes').value.trim();
+    var hours = hrs + (mins / 60);
+
+    if (!skill)    { showToast('Please select a skill.', 'error');   return; }
+    if (!date)     { showToast('Please select a date.', 'error');    return; }
+    if (hours <= 0){ showToast('Please enter a duration.', 'error'); return; }
+
+    var session = {
+      id: Date.now(),
+      skill: skill,
+      date: date,
+      hours: Math.round(hours * 100) / 100,
+      notes: notes
+    };
+    sessions.unshift(session);
+    localStorage.setItem('cst-sessions', JSON.stringify(sessions));
+
+    document.getElementById('log-skill').value = '';
+    document.getElementById('log-date').value  = todayStr();
+    document.getElementById('log-hrs').value   = '';
+    document.getElementById('log-mins').value  = '';
+    document.getElementById('log-notes').value = '';
+
+    updateDashboard();
+    renderHistory();
+    showToast('Session logged!', 'success');
+  }
+
+  function renderHistory() {
+    var fs = document.getElementById('filter-skill').value;
+    var ff = document.getElementById('filter-from').value;
+    var ft = document.getElementById('filter-to').value;
+
+    var filtered = sessions.filter(function(s) {
+      if (fs && s.skill !== fs) return false;
+      if (ff && s.date  <  ff) return false;
+      if (ft && s.date  >  ft) return false;
+      return true;
+    });
+
+    var c = document.getElementById('history-container');
+
+    if (filtered.length === 0) {
+      c.innerHTML = '<div class="empty-state"><div class="icon">&#128235;</div>No sessions found. Log your first practice session above!</div>';
+      return;
+    }
+
+    var html = '<table><thead><tr><th>Date</th><th>Skill</th><th>Duration</th><th>Notes</th><th>Action</th></tr></thead><tbody>';
+    filtered.forEach(function(s) {
+      var hh  = Math.floor(s.hours);
+      var mm  = Math.round((s.hours - hh) * 60);
+      var dur = hh > 0 && mm > 0 ? hh + 'h ' + mm + 'm' : hh > 0 ? hh + 'h' : mm + 'm';
+      var badgeClass = 'badge badge-' + s.skill.toLowerCase();
+      var notesTxt   = s.notes ? escHtml(s.notes) : '<span style="color:#cbd5e1">-</span>';
+      html += '<tr>';
+      html += '<td>' + s.date + '</td>';
+      html += '<td><span class="' + badgeClass + '">' + s.skill + '</span></td>';
+      html += '<td>' + dur + '</td>';
+      html += '<td>' + notesTxt + '</td>';
+      html += '<td><button class="btn-del" onclick="deleteSession(' + s.id + ')">Delete</button></td>';
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    c.innerHTML = html;
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function deleteSession(id) {
+    if (!confirm('Delete this session? This cannot be undone.')) return;
+    sessions = sessions.filter(function(s) { return s.id !== id; });
+    localStorage.setItem('cst-sessions', JSON.stringify(sessions));
+    updateDashboard();
+    renderHistory();
+    showToast('Session deleted.', 'success');
+  }
+
+  function clearFilters() {
+    document.getElementById('filter-skill').value = '';
+    document.getElementById('filter-from').value  = '';
+    document.getElementById('filter-to').value    = '';
+    renderHistory();
+  }
+
+  function resetAll() {
+    if (!confirm('This will permanently delete ALL sessions and goals. Are you sure?')) return;
+    goals    = {Reading: 0, Writing: 0, Speaking: 0};
+    sessions = [];
+    localStorage.removeItem('cst-goals');
+    localStorage.removeItem('cst-sessions');
+    loadGoalInputs();
+    updateDashboard();
+    renderHistory();
+    showToast('All data has been reset.', 'success');
+  }
+
+  function showToast(msg, type) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className   = 'toast ' + (type || 'success') + ' show';
+    setTimeout(function() { t.className = 'toast'; }, 3000);
+  }
+</script>
+</body>
+</html>
